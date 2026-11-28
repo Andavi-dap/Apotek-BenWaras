@@ -15,9 +15,11 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>
             body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+            .admin-ui, .admin-ui button, .admin-ui input, .admin-ui select, .admin-ui textarea { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
         </style>
     </head>
     <body class="font-sans antialiased bg-[#F8FAFC] text-[#0F172A] selection:bg-[#0D9488] selection:text-white">
+        @if(!Auth::user()?->is_admin)
         <!-- Top Emergency & Info Bar -->
         <div class="bg-[#0F766E] text-white text-xs py-2 px-4 sm:px-6 lg:px-8">
             <div class="max-w-7xl mx-auto flex justify-between items-center">
@@ -31,6 +33,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <div class="min-h-screen flex flex-col justify-between pb-16 md:pb-0">
             <div>
@@ -46,7 +49,7 @@
                 @endisset
 
                 <!-- Page Content -->
-                <main>
+                <main class="{{ Auth::user()?->is_admin ? 'admin-ui' : '' }}">
                     @isset($slot)
                         {{ $slot }}
                     @endisset
@@ -54,6 +57,7 @@
                 </main>
             </div>
 
+            @if(!Auth::user()?->is_admin)
             <!-- Footer Informatif -->
             <footer class="bg-white border-t border-[#E2E8F0] mt-16 text-[#475569] text-sm">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -98,6 +102,9 @@
                 </div>
             </footer>
 
+            @endif
+
+            @if(!Auth::user()?->is_admin)
             <!-- Mobile Bottom Navigation Bar (Design.md requirement) -->
             <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E2E8F0] py-2 px-6 flex justify-between items-center z-50 shadow-lg">
                 <a href="{{ url('/') }}" class="flex flex-col items-center text-xs font-semibold {{ request()->is('/') ? 'text-[#0D9488]' : 'text-[#475569]' }}">
@@ -120,6 +127,7 @@
                     Akun
                 </a>
             </div>
+            @endif
         </div>
     </body>
 </html>

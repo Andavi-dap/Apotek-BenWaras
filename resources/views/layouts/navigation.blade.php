@@ -15,26 +15,44 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-1 sm:flex items-center">
-                    <x-nav-link :href="url('/')" :active="request()->is('/')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
-                        Beranda
-                    </x-nav-link>
-                    <x-nav-link :href="route('medicines.index')" :active="request()->routeIs('medicines.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
-                        Katalog Obat
-                    </x-nav-link>
-                    @auth
-                        <x-nav-link :href="route('cart.index')" :active="request()->routeIs('cart.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition relative">
-                            Keranjang
-                            @php $cartCount = count(session('cart', [])); @endphp
-                            @if($cartCount > 0)
-                                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">
-                                    {{ $cartCount }}
-                                </span>
-                            @endif
+                    @if(Auth::user()?->is_admin)
+                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            Dashboard Admin
                         </x-nav-link>
-                        <x-nav-link :href="route('orders.index')" :active="request()->routeIs('orders.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
-                            Riwayat Pesanan
+                        <x-nav-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            Kelola Pesanan
                         </x-nav-link>
-                    @endauth
+                        <x-nav-link :href="route('admin.prescriptions.index')" :active="request()->routeIs('admin.prescriptions.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            Verifikasi Resep
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.medicines.index')" :active="request()->routeIs('admin.medicines.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            Katalog & Stok
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.customers.index')" :active="request()->routeIs('admin.customers.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            Pelanggan
+                        </x-nav-link>
+                    @else
+                        <x-nav-link :href="url('/')" :active="request()->is('/')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            Beranda
+                        </x-nav-link>
+                        <x-nav-link :href="route('medicines.index')" :active="request()->routeIs('medicines.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                            Katalog Obat
+                        </x-nav-link>
+                        @auth
+                            <x-nav-link :href="route('cart.index')" :active="request()->routeIs('cart.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition relative">
+                                Keranjang
+                                @php $cartCount = count(session('cart', [])); @endphp
+                                @if($cartCount > 0)
+                                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">
+                                        {{ $cartCount }}
+                                    </span>
+                                @endif
+                            </x-nav-link>
+                            <x-nav-link :href="route('orders.index')" :active="request()->routeIs('orders.index')" class="px-4 py-2 rounded-xl text-sm font-semibold transition">
+                                Riwayat Pesanan
+                            </x-nav-link>
+                        @endauth
+                    @endif
                 </div>
             </div>
 
@@ -60,9 +78,19 @@
                         </x-slot>
 
                         <x-slot name="content">
-                            <x-dropdown-link :href="route('dashboard')">
-                                {{ __('Dashboard Pasien') }}
-                            </x-dropdown-link>
+                            @if(Auth::user()?->is_admin)
+                                <x-dropdown-link :href="route('admin.dashboard')">
+                                    {{ __('Dashboard Admin') }}
+                                </x-dropdown-link>
+                                <x-dropdown-link :href="route('admin.orders.index')">
+                                    {{ __('Pesanan Pasien') }}
+                                </x-dropdown-link>
+                            @endif
+                            @if(!Auth::user()?->is_admin)
+                                <x-dropdown-link :href="route('dashboard')">
+                                    {{ __('Dashboard Pasien') }}
+                                </x-dropdown-link>
+                            @endif
                             <x-dropdown-link :href="route('profile.edit')">
                                 {{ __('Profil Akun') }}
                             </x-dropdown-link>
@@ -100,20 +128,20 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-white border-b border-[#E2E8F0]">
         <div class="pt-2 pb-3 space-y-1 px-4">
-            <x-responsive-nav-link :href="url('/')" :active="request()->is('/')">
-                Beranda
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('medicines.index')" :active="request()->routeIs('medicines.index')">
-                Katalog Obat
-            </x-responsive-nav-link>
-            @auth
-                <x-responsive-nav-link :href="route('cart.index')" :active="request()->routeIs('cart.index')">
-                    Keranjang Belanja
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('orders.index')" :active="request()->routeIs('orders.index')">
-                    Riwayat Pesanan
-                </x-responsive-nav-link>
-            @endauth
+            @if(Auth::user()?->is_admin)
+                <x-responsive-nav-link :href="route('admin.dashboard')">Dashboard Admin</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.orders.index')">Kelola Pesanan</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.prescriptions.index')">Verifikasi Resep</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.medicines.index')">Katalog & Stok</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.customers.index')">Pelanggan</x-responsive-nav-link>
+            @else
+                <x-responsive-nav-link :href="url('/')" :active="request()->is('/')">Beranda</x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('medicines.index')" :active="request()->routeIs('medicines.index')">Katalog Obat</x-responsive-nav-link>
+                @auth
+                    <x-responsive-nav-link :href="route('cart.index')" :active="request()->routeIs('cart.index')">Keranjang Belanja</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('orders.index')" :active="request()->routeIs('orders.index')">Riwayat Pesanan</x-responsive-nav-link>
+                @endauth
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

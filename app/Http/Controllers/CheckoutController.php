@@ -12,7 +12,16 @@ class CheckoutController extends Controller
     public function create()
     {
         abort_if(! auth()->check(), 403, 'Login diperlukan.');
-        return view('checkout.index');
+        $cart = collect(session('cart', []));
+        $medicines = Medicine::whereIn('id', $cart->keys())->get()->keyBy('id');
+        $total = $cart->sum(fn ($quantity, $id) => isset($medicines[$id]) ? $quantity * $medicines[$id]->price : 0);
+        return view('checkout.index', compact('cart', 'medicines', 'total'));
+    }
+
+    public function index()
+    {
+        $orders = auth()->user()->orders()->latest()->with('items.medicine')->paginate(10);
+        return view('orders.index', compact('orders'));
     }
 
     public function store(Request $request)
@@ -23,6 +32,8 @@ class CheckoutController extends Controller
 
         $order = DB::transaction(function () use ($cart, $data) {
             $medicines = Medicine::whereIn('id', array_keys($cart))->lockForUpdate()->get()->keyBy('id');
+            $missingIds = collect(array_keys($cart))->diff($medicines->keys());
+            abort_if($missingIds->isNotEmpty(), 422, 'Produk dalam keranjang sudah tidak tersedia. Silakan perbarui keranjang.');
             $total = 0;
             $order = Order::create(['user_id' => auth()->id(), 'shipping_address' => $data['shipping_address'], 'total_price' => 0]);
             foreach ($cart as $id => $quantity) {
