@@ -26,7 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/cart/{medicine}', [CartController::class, 'destroy'])->name('cart.destroy');
 
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
     Route::get('/checkout/{order}/success', [CheckoutController::class, 'success'])->name('checkout.success');
     Route::get('/orders', [CheckoutController::class, 'index'])->name('orders.index');
     Route::get('/prescriptions/create', [PrescriptionController::class, 'create'])->name('prescriptions.create');

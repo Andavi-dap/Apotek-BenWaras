@@ -22,15 +22,44 @@ class MedicineController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Medicine::create($request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:255'],
             'medicine_type' => ['required', 'in:Bebas,Bebas Terbatas,Keras,Vitamin'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'url', 'max:2048'],
-        ]));
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+        ]);
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = uniqid() . '.webp';
+            
+            if (extension_loaded('gd')) {
+                $imageInfo = getimagesize($file->getRealPath());
+                $mime = $imageInfo['mime'] ?? '';
+                $img = match ($mime) {
+                    'image/jpeg' => @imagecreatefromjpeg($file->getRealPath()),
+                    'image/png' => @imagecreatefrompng($file->getRealPath()),
+                    'image/webp' => @imagecreatefromwebp($file->getRealPath()),
+                    default => null,
+                };
+                if ($img) {
+                    imagewebp($img, storage_path('app/public/medicines/' . $filename), 80);
+                    imagedestroy($img);
+                    $data['image'] = asset('storage/medicines/' . $filename);
+                } else {
+                    $path = $file->store('medicines', 'public');
+                    $data['image'] = asset('storage/' . $path);
+                }
+            } else {
+                $path = $file->store('medicines', 'public');
+                $data['image'] = asset('storage/' . $path);
+            }
+        }
+
+        Medicine::create($data);
         return redirect()->route('admin.medicines.index')->with('success', 'Obat ditambahkan.');
     }
 
@@ -41,15 +70,44 @@ class MedicineController extends Controller
 
     public function update(Request $request, Medicine $medicine): RedirectResponse
     {
-        $medicine->update($request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:255'],
             'medicine_type' => ['required', 'in:Bebas,Bebas Terbatas,Keras,Vitamin'],
             'price' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'url', 'max:2048'],
-        ]));
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+        ]);
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = uniqid() . '.webp';
+            
+            if (extension_loaded('gd')) {
+                $imageInfo = getimagesize($file->getRealPath());
+                $mime = $imageInfo['mime'] ?? '';
+                $img = match ($mime) {
+                    'image/jpeg' => @imagecreatefromjpeg($file->getRealPath()),
+                    'image/png' => @imagecreatefrompng($file->getRealPath()),
+                    'image/webp' => @imagecreatefromwebp($file->getRealPath()),
+                    default => null,
+                };
+                if ($img) {
+                    imagewebp($img, storage_path('app/public/medicines/' . $filename), 80);
+                    imagedestroy($img);
+                    $data['image'] = asset('storage/medicines/' . $filename);
+                } else {
+                    $path = $file->store('medicines', 'public');
+                    $data['image'] = asset('storage/' . $path);
+                }
+            } else {
+                $path = $file->store('medicines', 'public');
+                $data['image'] = asset('storage/' . $path);
+            }
+        }
+
+        $medicine->update($data);
         return redirect()->route('admin.medicines.index')->with('success', 'Obat diperbarui.');
     }
 
