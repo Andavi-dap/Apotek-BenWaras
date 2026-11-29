@@ -50,9 +50,15 @@
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-4 bg-white rounded-2xl p-12 text-center text-gray-500 border border-gray-100">
-                        <p class="text-lg font-semibold">Produk tidak ditemukan.</p>
-                        <p class="text-sm mt-1">Coba kata kunci lain atau reset pencarian.</p>
+                    <div class="col-span-4 bg-white rounded-2xl p-12 text-center text-gray-500 border border-gray-100 shadow-sm">
+                        <div class="max-w-md mx-auto">
+                            <h3 class="text-xl font-bold text-gray-800">Obat atau Vitamin Tidak Ditemukan</h3>
+                            <p class="text-sm mt-2 text-gray-600">Maaf, kami tidak menemukan hasil untuk "<span class="font-semibold text-gray-900">{{ $search ?? '' }}</span>". Coba gunakan nama generik (misal: Paracetamol) atau kategori lain.</p>
+                            <div class="mt-6 flex justify-center gap-3">
+                                <a href="{{ route('medicines.index') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">Reset Pencarian</a>
+                                <a href="https://wa.me/6281234567890?text=Halo%20Apotek%20Ben%20Waras,%20saya%20mencari%20obat..." target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-2.5 rounded-xl text-sm transition">Tanya Apoteker via WhatsApp</a>
+                            </div>
+                        </div>
                     </div>
                 @endforelse
             </div>

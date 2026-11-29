@@ -4,8 +4,14 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta property="og:title" content="{{ $ogTitle ?? config('app.name', 'Apotek Ben Waras') }}">
+        <meta property="og:description" content="{{ $ogDescription ?? 'Apotek terpercaya dengan obat asli, konsultasi apoteker, dan layanan pengiriman.' }}">
+        <meta property="og:image" content="{{ $ogImage ?? asset('images/og-apotek.jpg') }}">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta name="twitter:card" content="summary_large_image">
 
-        <title>{{ config('app.name', 'Apotek Ben Waras') }}</title>
+        <title>{{ $ogTitle ?? config('app.name', 'Apotek Ben Waras') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

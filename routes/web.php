@@ -19,6 +19,7 @@ Route::get('/', function () {
 });
 
 Route::get('/medicines', [MedicineController::class, 'index'])->name('medicines.index');
+Route::view('/help', 'help')->name('help');
 
 Route::middleware('auth')->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -31,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders', [CheckoutController::class, 'index'])->name('orders.index');
     Route::get('/prescriptions/create', [PrescriptionController::class, 'create'])->name('prescriptions.create');
     Route::post('/prescriptions', [PrescriptionController::class, 'store'])->name('prescriptions.store');
+    Route::get('/prescriptions/{prescription}/file', [PrescriptionController::class, 'show'])->name('prescriptions.show');
 
     Route::get('/dashboard', function () {
         return view('dashboard');

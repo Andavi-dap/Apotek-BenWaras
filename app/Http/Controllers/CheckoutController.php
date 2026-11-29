@@ -53,7 +53,7 @@ class CheckoutController extends Controller
 
     public function success(Order $order)
     {
-        abort_unless($order->user_id === auth()->id(), 403);
+        abort_unless($order->user_id === auth()->id(), 403, 'Akses ditolak.');
         return view('checkout.success', compact('order'));
     }
 }
